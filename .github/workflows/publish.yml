@@ -39,6 +39,7 @@ jobs:
       - name: 📥 Install dependencies
         run: npm ci
 
+      # 代码检查
       - name: 🔍 Lint and format check
         run: |
           npm run lint:check
@@ -65,7 +66,8 @@ jobs:
             TAG="${GITHUB_REF#refs/tags/}"
           else
             # 获取最新 tag
-            TAG=$(git fetch --tags && git describe --tags $(git rev-list --tags --max-count=1) 2>/dev/null || echo "v0.0.0")
+            git fetch --tags
+            TAG=$(git describe --tags $(git rev-list --tags --max-count=1) 2>/dev/null || echo "v0.0.0")
           fi
           echo "tag=$TAG" >> $GITHUB_OUTPUT
           echo "Using tag: $TAG"
@@ -91,13 +93,15 @@ jobs:
 
           TEMPLATE_CONTENT=$(cat "$TEMPLATE_FILE")
           RELEASE_CONTENT="$TEMPLATE_CONTENT"
-          RELEASE_CONTENT="${RELEASE_CONTENT//\{\{VERSION\}\}/$VERSION}"
-          RELEASE_CONTENT="${RELEASE_CONTENT//\{\{DATE\}\}/$DATE}"
-          RELEASE_CONTENT="${RELEASE_CONTENT//\{\{TAG\}\}/$TAG}"
-          RELEASE_CONTENT="${RELEASE_CONTENT//\{\{REPO\}\}/$REPO}"
-          RELEASE_CONTENT="${RELEASE_CONTENT//\{\{COMMIT\}\}/$COMMIT}"
+          RELEASE_CONTENT="${RELEASE_CONTENT//\{\{version\}\}/$VERSION}"
+          RELEASE_CONTENT="${RELEASE_CONTENT//\{\{date\}\}/$DATE}"
+          RELEASE_CONTENT="${RELEASE_CONTENT//\{\{tag\}\}/$TAG}"
+          RELEASE_CONTENT="${RELEASE_CONTENT//\{\{repo\}\}/$REPO}"
+          RELEASE_CONTENT="${RELEASE_CONTENT//\{\{commit\}\}/$COMMIT}"
 
           echo "$RELEASE_CONTENT" > "$OUTPUT_FILE"
+
+          # 正确输出到 GITHUB_OUTPUT
           echo "content<<EOF" >> $GITHUB_OUTPUT
           echo "$RELEASE_CONTENT" >> $GITHUB_OUTPUT
           echo "EOF" >> $GITHUB_OUTPUT

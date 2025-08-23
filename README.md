@@ -28,7 +28,7 @@
 
 ## 简介
 
-对原生的浏览器console扩展的实现类，拥有 **分类化** 与 **分组化** 的日志管理能力，在前端复杂场景中实现更可控、更清晰的日志输出。
+对原生浏览器 `console` 扩展，实现 **分类化** 与 **分组化** 的日志管理能力，在前端复杂场景中可实现更可控、更清晰的日志输出。
 
 支持功能：
 
@@ -43,7 +43,7 @@
 ## 快速开始
 
 ```ts
-import { LogCategory, LogCategoryGroup } from './logger';
+import { LogCategory, LogCategoryGroup } from '@oiiiai/category-logger';
 
 const logCategory = new LogCategory(['API', 'INPUT', 'EFFECT']);
 const group = new LogCategoryGroup();
@@ -75,9 +75,23 @@ logCategory.group('表单操作', ['INPUT'], () => {
 
 ## 安装与引入
 
+如果在项目中使用 npm 安装：
+
+```bash
+npm install @oiiiai/category-logger
+```
+
+引入模块：
+
 ```ts
-import { LogCategory } from './logCategory';
-import { LogCategoryGroup } from './logCategoryGroup';
+import { LogCategory, LogCategoryGroup } from '@oiiiai/category-logger';
+```
+
+或者按文件引入：
+
+```ts
+import { LogCategory } from '@oiiiai/category-logger/logCategory';
+import { LogCategoryGroup } from '@oiiiai/category-logger/logCategoryGroup';
 ```
 
 ---
@@ -95,16 +109,12 @@ import { LogCategoryGroup } from './logCategoryGroup';
 - `enableAll/disableAll` 批量启用或禁用
 - `group/groupEnd` 创建或结束日志分组
 
----
-
 ### LogCategoryGroup
 
 将多个分类组织成逻辑组，便于整体控制。
 
 - 启用/禁用分组
 - 绑定到 `LogCategory` 后，分组状态会影响分类
-
----
 
 ### LogLevel
 
@@ -125,7 +135,7 @@ import { LogCategoryGroup } from './logCategoryGroup';
 const logCategory = new LogCategory(['API', 'INPUT']);
 ```
 
-配置对象形式：
+或者使用对象配置形式：
 
 ```ts
 const logCategory = new LogCategory({
@@ -133,8 +143,6 @@ const logCategory = new LogCategory({
   INPUT: { active: false }
 });
 ```
-
----
 
 ### 启用/禁用分类
 
@@ -145,8 +153,6 @@ logCategory.enableAll();
 logCategory.disableAll();
 ```
 
----
-
 ### 日志输出
 
 ```ts
@@ -155,8 +161,6 @@ logCategory.debug('表单数据', 'INPUT', { username: 'Alice' });
 logCategory.error('请求失败', 'API', { code: 500 });
 ```
 
----
-
 ### 日志分组
 
 ```ts
@@ -164,12 +168,7 @@ logCategory.group('用户操作', ['API'], () => {
   logCategory.info('点击按钮', 'INPUT');
   logCategory.debug('表单状态', 'INPUT', { field: 'username' });
 });
-```
-
-结束后输出耗时：
-
-```
-分组 "[API] 用户操作" 耗时: 23ms
+// 输出: 分组 "[API] 用户操作" 耗时: XXms
 ```
 
 ---
@@ -190,19 +189,15 @@ logCategory.info({
 对象参数字段：
 
 - `msg` 日志信息
-- `data` 任何对象
+- `data` 任意对象
 - `categories` 分类或分类数组
 - `prefix` 自定义前缀
-
----
 
 ### 原生调用方式
 
 ```ts
 logCategory.info('提交表单', 'API', { username: 'Bob' });
 ```
-
----
 
 ### 批量操作
 
@@ -217,9 +212,9 @@ group.disableAll();
 
 ## 配置说明
 
-- **默认行为**：所有分类与分组均未激活（不会输出任何日志）
+- **默认行为**：所有分类与分组均未激活
 - **激活方式**：通过 `enableCategories` 或 `enableAll` 显式启用
-- **单例设计**：推荐在项目初始化时统一配置 `LogCategory` 和 `LogCategoryGroup`，避免多处修改
+- **单例设计**：推荐在项目初始化时统一配置 `LogCategory` 和 `LogCategoryGroup`
 
 ---
 
@@ -245,18 +240,18 @@ logCategory.group('表单操作', ['INPUT'], () => {
 
 ## 最佳实践
 
-1. **初始化时配置分类和分组**，避免运行中动态修改配置
-2. **按需启用分类**，避免控制台冗余信息
-3. **推荐使用对象调用方式** 输出结构化日志，便于调试
-4. **使用分组统计耗时**，对性能敏感场景特别有帮助
+1. 初始化时配置分类和分组，避免运行中动态修改配置
+2. 按需启用分类，避免控制台冗余信息
+3. 推荐使用对象调用方式输出结构化日志
+4. 使用分组统计耗时，对性能敏感场景特别有帮助
 
 ---
 
 ## 注意事项
 
-1. 默认未激活任何分类/分组 → 不会有日志输出，这是预期行为
+1. 默认未激活任何分类/分组 → 不会有日志输出
 2. `prefix` 仅在对象调用方式或分组配置中生效
-3. 分组支持嵌套，结束时自动统计耗时
+3. 支持嵌套分组，结束时自动统计耗时
 4. 分类未启用但所属分组启用 → 日志依然输出
 5. 不建议频繁修改配置，推荐单例管理
 
@@ -266,44 +261,40 @@ logCategory.group('表单操作', ['INPUT'], () => {
 
 ### 为什么没有日志输出？
 
-- 默认情况下，所有分类和分组均未激活，因此日志不会输出。
+- 默认情况下，所有分类和分组均未激活
 - 解决方法：
-  ```ts
-  logCategory.enableCategories(['API']); // 启用指定分类
-  // 或者启用所有分类
-  logCategory.enableAll();
-  ```
+
+```ts
+logCategory.enableCategories(['API']); // 启用指定分类
+logCategory.enableAll(); // 或启用所有分类
+```
 
 ### 如何只启用部分分类？
 
-- 使用 `enableCategories` 启用指定分类：
-  ```ts
-  logCategory.enableCategories(['API', 'INPUT']);
-  logCategory.disableCategories(['EFFECT']); // 可选，禁用不需要的分类
-  ```
-- 已绑定的分组也会影响输出，如果分组启用但分类未启用，日志依然会输出。
+- 使用 `enableCategories` 启用指定分类
+- 已绑定分组也会影响输出
 
 ### 如何区分开发环境与生产环境日志？
 
-- 在初始化时，根据环境条件启用或禁用分类：
-  ```ts
-  if (process.env.NODE_ENV === 'development') {
-    logCategory.enableAll();
-  } else {
-    logCategory.disableAll();
-    logCategory.enableCategories(['ERROR']); // 仅输出错误日志
-  }
-  ```
+```ts
+if (process.env.NODE_ENV === 'development') {
+  logCategory.enableAll();
+} else {
+  logCategory.disableAll();
+  logCategory.enableCategories(['ERROR']); // 仅输出错误日志
+}
+```
 
 ### 如何统计分组耗时？
 
-- 使用 `group` 包裹操作，结束后自动输出耗时：
-  ```ts
-  logCategory.group('操作流程', ['API'], () => {
-    logCategory.info('开始操作', 'API');
-    // ...操作
-  });
-  // 输出: 分组 "[API] 操作流程" 耗时: XXms
-  ```
+- 使用 `group` 包裹操作，结束后自动输出耗时
 
----
+```ts
+logCategory.group('操作流程', ['API'], () => {
+  logCategory.info('开始操作', 'API');
+});
+```
+
+```
+分组 "[API] 操作流程" 耗时: XXms
+```
