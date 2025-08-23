@@ -1,6 +1,6 @@
 {
   "name": "@oiiiai/category-logger",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "An implementation class for log management capabilities that can be categorized and grouped",
   "module": "./dist/index.js",
   "main": "./dist/index.cjs",
