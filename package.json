@@ -4,6 +4,7 @@
   "description": "An implementation class for log management capabilities that can be categorized and grouped",
   "module": "./dist/index.mjs",
   "main": "./dist/index.cjs",
+  "type": "module",
   "types": "./dist/index.d.ts",
   "files": [
     "dist"
