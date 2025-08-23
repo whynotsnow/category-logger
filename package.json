@@ -1,9 +1,22 @@
 {
-  "name": "category-logger",
+  "name": "@snow/category-logger",
   "version": "1.0.0",
   "description": "An implementation class for log management capabilities that can be categorized and grouped",
-  "type": "module",
-  "main": "index.js",
+  "module": "./dist/index.mjs",
+  "main": "./dist/index.cjs",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "author": {
+    "name": "whynotsnow",
+    "email": "whynotsnow@163.com",
+    "url": "https://github.com/whynotsnow"
+  },
+  "engines": {
+    "node": ">=18",
+    "pnpm": ">=10"
+  },
   "scripts": {
     "build": "tsup src/index.ts --dts --format cjs,esm",
     "prepare": "husky install",
@@ -27,8 +40,7 @@
     "typescript",
     "front-end"
   ],
-  "author": "",
-  "license": "ISC",
+  "license": "MIT",
   "packageManager": "pnpm@10.13.1",
   "devDependencies": {
     "@types/node": "^24.3.0",
