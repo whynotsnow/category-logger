@@ -1,5 +1,5 @@
 # 🎉 Release {{version}} ({{date}})
 
-## 📝 文档
+## 🐛 Bug Fixes
 
-- 📝 更新 README.md
+- 修复了 logCategory 引用报错
