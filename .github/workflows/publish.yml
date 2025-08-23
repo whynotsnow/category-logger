@@ -7,6 +7,10 @@ on:
   release:
     types: [created]
   workflow_dispatch: # ✅ 支持手动触发
+    inputs:
+      version:
+        description: '版本号 (如 v1.2.3)，留空则使用推送的 tag 或最新 tag'
+        required: false
 
 permissions:
   contents: write
@@ -45,10 +49,23 @@ jobs:
       - name: 🛠️ Build
         run: npm run build
 
+      # 处理版本号
+      - name: 🔢 Determine release tag
+        id: get_tag
+        run: |
+          if [ -n "${{ github.event.inputs.version }}" ]; then
+            TAG="${{ github.event.inputs.version }}"
+          elif [[ "${GITHUB_REF}" == refs/tags/* ]]; then
+            TAG="${GITHUB_REF#refs/tags/}"
+          else
+            TAG=$(git describe --tags --abbrev=0)
+          fi
+          echo "tag=$TAG" >> $GITHUB_OUTPUT
+
       - name: 🚀 Publish to npm
         run: npm publish --access public
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN_FOR_SNOW }}
 
       - name: 📝 Prepare Release Content
         id: release_content
@@ -56,14 +73,13 @@ jobs:
           TEMPLATE_FILE=".github/release-template.md"
           OUTPUT_FILE="release_body.md"
 
-          VERSION="${GITHUB_REF_NAME:-manual}" # v1.2.3 or manual trigger
+          VERSION="${{ steps.get_tag.outputs.tag }}"
           DATE="$(date +'%Y-%m-%d')"
-          TAG="${GITHUB_REF_NAME:-manual}"
+          TAG="$VERSION"
           REPO="${GITHUB_REPOSITORY}"
           COMMIT="${GITHUB_SHA}"
 
           TEMPLATE_CONTENT=$(cat "$TEMPLATE_FILE")
-
           RELEASE_CONTENT="$TEMPLATE_CONTENT"
           RELEASE_CONTENT="${RELEASE_CONTENT//\{\{VERSION\}\}/$VERSION}"
           RELEASE_CONTENT="${RELEASE_CONTENT//\{\{DATE\}\}/$DATE}"
@@ -80,8 +96,8 @@ jobs:
       - name: 🏷️ Create Release
         uses: softprops/action-gh-release@v1
         with:
-          tag_name: ${{ github.ref_name }}
-          name: Release ${{ github.ref_name }}
+          tag_name: ${{ steps.get_tag.outputs.tag }}
+          name: Release ${{ steps.get_tag.outputs.tag }}
           body: ${{ steps.release_content.outputs.content }}
           draft: true
           prerelease: false
