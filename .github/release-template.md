@@ -1,3 +1,5 @@
 # 🎉 Release {{version}} ({{date}})
 
-### 🆕 首次发布
+## 📝 文档
+
+- 📝 更新 README.md
