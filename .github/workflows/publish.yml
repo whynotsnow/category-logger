@@ -1,4 +1,4 @@
-name: 📦 Publish Package
+name: 📦 自动化构建和打包发布流程
 
 on:
   push:
@@ -19,45 +19,34 @@ jobs:
       - name: ⬇️ Checkout code
         uses: actions/checkout@v4
 
-      # 使用 Node.js + pnpm
+      # 使用 Node.js + npm
       - name: 🟢 Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '18'
-          cache: 'pnpm'
+          cache: 'npm'
           registry-url: 'https://registry.npmjs.org'
 
-      - name: ⚡ Setup pnpm
-        uses: pnpm/action-setup@v2
-        with:
-          version: 8
-
-      # 缓存 pnpm store
-      - name: 📦 Cache pnpm store
-        uses: actions/cache@v3
-        with:
-          path: ~/.pnpm-store
-          key: ${{ runner.os }}-pnpm-${{ hashFiles('pnpm-lock.yaml') }}
-
+      # 安装依赖
       - name: 📥 Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: npm ci
 
       - name: 🔍 Lint and format check
         run: |
-          pnpm run lint:check
-          pnpm run format:check
+          npm run lint:check
+          npm run format:check
 
       - name: 🔧 Type check
-        run: pnpm run type-check
+        run: npm run type-check
 
       - name: ✅ Run tests
-        run: pnpm test
+        run: npm test
 
       - name: 🛠️ Build
-        run: pnpm run build
+        run: npm run build
 
       - name: 🚀 Publish to npm
-        run: pnpm publish --access public
+        run: npm publish --access public
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
