@@ -45,6 +45,10 @@ export class LogCategoryGroup {
     return this.groups[groupName];
   }
 
+  getAllRegisteredGroups(): Record<string, LogGroupConfig> {
+    return { ...this.groups };
+  }
+
   enableAll() {
     Object.values(this.groups).forEach((g) => (g.active = true));
   }
