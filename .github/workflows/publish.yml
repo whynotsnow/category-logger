@@ -6,11 +6,12 @@ on:
       - 'v*'
   release:
     types: [created]
-  workflow_dispatch: # ✅ 支持手动触发
+  workflow_dispatch:
     inputs:
       version:
         description: '版本号 (如 v1.2.3)，留空则使用推送的 tag 或最新 tag'
         required: false
+        default: ''
 
 permissions:
   contents: write
@@ -20,10 +21,13 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
+      # 拉取完整 commit 和 tag
       - name: ⬇️ Checkout code
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
-      # 使用 Node.js + npm
+      # Node.js + npm
       - name: 🟢 Setup Node.js
         uses: actions/setup-node@v4
         with:
@@ -49,24 +53,30 @@ jobs:
       - name: 🛠️ Build
         run: npm run build
 
-      # 处理版本号
+      # 确定发布的 tag
       - name: 🔢 Determine release tag
         id: get_tag
         run: |
+          # 手动触发输入 version
           if [ -n "${{ github.event.inputs.version }}" ]; then
             TAG="${{ github.event.inputs.version }}"
+          # 自动触发且推送的是 tag
           elif [[ "${GITHUB_REF}" == refs/tags/* ]]; then
             TAG="${GITHUB_REF#refs/tags/}"
           else
-            TAG=$(git describe --tags --abbrev=0)
+            # 获取最新 tag
+            TAG=$(git fetch --tags && git describe --tags $(git rev-list --tags --max-count=1) 2>/dev/null || echo "v0.0.0")
           fi
           echo "tag=$TAG" >> $GITHUB_OUTPUT
+          echo "Using tag: $TAG"
 
+      # 发布到 npm
       - name: 🚀 Publish to npm
         run: npm publish --access public
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN_FOR_SNOW }}
 
+      # 生成 release 内容
       - name: 📝 Prepare Release Content
         id: release_content
         run: |
@@ -88,11 +98,11 @@ jobs:
           RELEASE_CONTENT="${RELEASE_CONTENT//\{\{COMMIT\}\}/$COMMIT}"
 
           echo "$RELEASE_CONTENT" > "$OUTPUT_FILE"
-
           echo "content<<EOF" >> $GITHUB_OUTPUT
           echo "$RELEASE_CONTENT" >> $GITHUB_OUTPUT
           echo "EOF" >> $GITHUB_OUTPUT
 
+      # 创建 GitHub Release
       - name: 🏷️ Create Release
         uses: softprops/action-gh-release@v1
         with:
