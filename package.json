@@ -18,17 +18,27 @@
     "pnpm": ">=10"
   },
   "scripts": {
-    "build": "tsup src/index.ts --dts --format cjs,esm",
     "prepare": "husky install",
-    "lint": "eslint src --ext .ts,.tsx",
-    "lint:fix": "eslint src --ext .ts,.tsx --fix",
-    "format": "prettier --write .",
-    "normalize-eol": "node scripts/normalize-eol.js",
-    "test": "vitest",
+    "prepublishOnly": "pnpm run lint:check && pnpm run type-check && pnpm run test && pnpm run build",
+    "build": "tsup src/index.ts --dts --format cjs,esm --out-dir dist",
+    "test": "vitest run",
+    "test:watch": "vitest --watch",
     "test:ui": "vitest --ui",
     "test:coverage": "vitest run --coverage",
-    "test:watch": "vitest --watch"
+    "format": "prettier --write \"src/**/*.{ts,tsx,js,json,md}\" \"*.js\"",
+    "format:check": "prettier --check \"src/**/*.{ts,tsx,js,json,md}\" \"*.js\"",
+    "lint": "eslint \"src/**/*.{ts,tsx}\" --fix",
+    "lint:check": "eslint \"src/**/*.{ts,tsx}\"",
+    "type-check": "tsc --noEmit"
   },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/whynotsnow/category-logger"
+  },
+  "bugs": {
+    "url": "https://github.com/whynotsnow/category-logger/issues"
+  },
+  "homepage": "https://github.com/whynotsnow/category-logger#readme",
   "lint-staged": {
     "src/**/*.{ts,tsx,js,json,md}": [
       "eslint --fix",

@@ -1,0 +1,87 @@
+name: 📦 Publish Package
+
+on:
+  push:
+    tags:
+      - 'v*'
+  release:
+    types: [created]
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: ⬇️ Checkout code
+        uses: actions/checkout@v4
+
+      - name: 🟢 Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'npm'
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: 📥 Install dependencies
+        run: npm ci
+
+      - name: 🔍 Lint and format check
+        run: |
+          npm run lint:check
+          npm run format:check
+
+      - name: 🔧 Type check
+        run: npm run type-check
+
+      - name: ✅ Run tests
+        run: npm test
+
+      - name: 🛠️ Build
+        run: npm run build
+
+      - name: 🚀 Publish to npm
+        run: npm publish --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      - name: 📝 准备 Release 内容
+        id: release_content
+        run: |
+          TEMPLATE_FILE=".github/release-template.md"
+          OUTPUT_FILE="release_body.md"
+
+          VERSION="${GITHUB_REF_NAME}" # 比如 v1.2.3
+          DATE="$(date +'%Y-%m-%d')"
+          TAG="${GITHUB_REF_NAME}"
+          REPO="${GITHUB_REPOSITORY}"
+          COMMIT="${GITHUB_SHA}"
+
+          TEMPLATE_CONTENT=$(cat "$TEMPLATE_FILE")
+
+          # 遍历替换占位符
+          RELEASE_CONTENT="$TEMPLATE_CONTENT"
+          RELEASE_CONTENT="${RELEASE_CONTENT//\{\{VERSION\}\}/$VERSION}"
+          RELEASE_CONTENT="${RELEASE_CONTENT//\{\{DATE\}\}/$DATE}"
+          RELEASE_CONTENT="${RELEASE_CONTENT//\{\{TAG\}\}/$TAG}"
+          RELEASE_CONTENT="${RELEASE_CONTENT//\{\{REPO\}\}/$REPO}"
+          RELEASE_CONTENT="${RELEASE_CONTENT//\{\{COMMIT\}\}/$COMMIT}"
+
+          echo "$RELEASE_CONTENT" > "$OUTPUT_FILE"
+
+          echo "content<<EOF" >> $GITHUB_OUTPUT
+          echo "$RELEASE_CONTENT" >> $GITHUB_OUTPUT
+          echo "EOF" >> $GITHUB_OUTPUT
+
+      - name: 🏷️ Create Release
+        uses: softprops/action-gh-release@v1
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: Release ${{ github.ref_name }}
+          body: ${{ steps.release_content.outputs.content }}
+          draft: true
+          prerelease: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

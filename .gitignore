@@ -13,3 +13,4 @@
 .env.production.local
 
 .eslintcache
+.release-templates/
